@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Man Matters Progress Tracker</title>
+<style>
+:root{--bg:#fff;--ink:#14213D;--mut:#5b6478;--card:#F1F2F4;--ac:#0F766E;--on:#fff;--line:rgba(20,33,61,.12);--gold:#f5c26b;--sand:#d7d9de;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1122;--ink:#eef2f7;--mut:#9aa6bb;--card:#141e38;--ac:#2dd4bf;--on:#04201c;--line:rgba(255,255,255,.12);--gold:#e9b457;--sand:#2a3556}}
+:root[data-theme="dark"]{--bg:#0a1122;--ink:#eef2f7;--mut:#9aa6bb;--card:#141e38;--ac:#2dd4bf;--on:#04201c;--line:rgba(255,255,255,.12);--gold:#e9b457;--sand:#2a3556}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh}
+#app{max-width:520px;margin:0 auto;padding:18px 18px 150px}
+h1,h2,h3,p{margin:0}
+.wm{font-weight:800;letter-spacing:-.02em;font-size:19px}.wm small{display:block;font-weight:500;font-size:12px;color:var(--mut);letter-spacing:.04em}
+.card{background:var(--card);border-radius:20px;padding:18px;margin:14px 0}
+.big{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.mut{color:var(--mut);font-size:14px}.sm{font-size:13px}
+.btn{appearance:none;border:0;background:var(--ac);color:var(--on);font:700 16px inherit;font-family:inherit;padding:15px 20px;border-radius:16px;width:100%;cursor:pointer;min-height:50px}
+.btn.g{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.4}.btn:active{transform:scale(.98)}
+.row{display:flex;gap:12px;align-items:center}.row>*{flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1.5px solid var(--line);background:transparent;color:var(--ink);padding:10px 14px;border-radius:99px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.chip.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.prod{display:block;width:100%;text-align:left;background:var(--card);border:2px solid transparent;color:var(--ink);border-radius:20px;padding:16px;margin:10px 0;font-family:inherit;cursor:pointer}
+.prod.on{border-color:var(--ac)}.prod b{display:block;font-size:17px}
+input[type=date],input[type=time],input[type=number],textarea{width:100%;font:inherit;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+.tabs div{display:flex;width:100%;max-width:520px}.tabs button{flex:1;border:0;background:none;color:var(--mut);font:600 12px inherit;font-family:inherit;padding:10px 0 12px;cursor:pointer}.tabs button.on{color:var(--ac)}.tabs svg{display:block;margin:0 auto 3px;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.doubt{position:fixed;right:max(16px,calc(50% - 244px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:6;background:var(--ac);color:var(--on);border:0;border-radius:99px;padding:14px 20px;font:800 15px inherit;font-family:inherit;box-shadow:0 8px 24px rgba(15,118,110,.4);cursor:pointer}
+.field{display:grid;grid-template-columns:repeat(30,1fr);grid-auto-rows:52px;gap:3px;align-items:end;padding-top:6px}
+.field i{display:block;border-radius:3px 3px 1px 1px;background:var(--sand);height:var(--h);transform-origin:bottom;transform:rotate(var(--r))}
+.field i.t{background:var(--ac)}.field i.f{opacity:.35;height:5px}.field i.w{box-shadow:0 5px 0 -1px var(--gold)}.field i.now{outline:2px solid var(--ink);outline-offset:1px}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:3px;gap:3px}.seg button{flex:1;border:0;background:none;color:var(--ink);padding:10px 4px;border-radius:10px;font:600 13px inherit;font-family:inherit;cursor:pointer}.seg button.on{background:var(--ac);color:var(--on)}
+.ba{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/5;background:#000;touch-action:none}.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ba .tag{position:absolute;top:10px;padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}.ba .bar{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.5)}
+.cam{position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden;background:#0c1426;display:grid;place-items:center}.cam video,.cam img.gh,.cam img.sn{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cam img.gh{opacity:.3;pointer-events:none}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.thumbs button{flex:0 0 64px;border:2px solid transparent;border-radius:12px;padding:0;background:none;color:var(--mut);font:600 11px inherit;font-family:inherit;text-align:center;cursor:pointer}.thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}.thumbs .on{border-color:var(--ac)}
+.ms{width:100%;text-align:left;background:var(--card);border:2px solid transparent;color:var(--ink);padding:14px 16px;border-radius:16px;margin:8px 0;font-family:inherit;cursor:pointer}.ms.cur{border-color:var(--ac)}.ms b{display:flex;justify-content:space-between}.ms p{display:none;margin-top:6px;color:var(--mut);font-size:14px}.ms.open p{display:block}
+.ov{position:fixed;inset:0;z-index:20;background:#062b28;color:#e8fffb;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;overflow:auto}
+.ov .br{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#2dd4bf,#0F766E);animation:br 8s ease-in-out infinite;margin:6px 0 10px;display:grid;place-items:center;color:#04201c;font-weight:800}
+@keyframes br{0%,100%{transform:scale(.7);opacity:.6}50%{transform:scale(1.15);opacity:1}}
+.ov .ev{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0}.ov .ev span{background:rgba(255,255,255,.1);border-radius:14px;padding:8px 12px;font-size:13px}.ov .ev b{display:block;font-size:22px}
+.ov p{max-width:420px;line-height:1.55}.ov .btn{max-width:420px;background:#e8fffb;color:#062b28;margin-top:16px}
+.wel{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:16px}.wel h1{font-size:46px;line-height:1.02;letter-spacing:-.04em}
+.hero{display:flex;align-items:end;gap:5px;height:90px;margin:6px 0}.hero i{flex:1;background:var(--ac);border-radius:4px 4px 1px 1px;height:6px;animation:gr 2.6s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*60ms)}
+@keyframes gr{to{height:var(--h)}}
+.dot{animation:pu 1.8s infinite}@keyframes pu{50%{r:11;opacity:.5}}
+.foot{font-size:12px;color:var(--mut);text-align:center;margin-top:26px;line-height:1.5}.foot button{background:none;border:0;color:var(--mut);text-decoration:underline;font:inherit;cursor:pointer}
+a.btn{display:block;text-align:center;text-decoration:none}
+input[type=text]{width:100%;font:inherit;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(130px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:99px;font-weight:600;font-size:14px;z-index:30;max-width:90%;text-align:center;animation:tin .3s}@keyframes tin{from{opacity:0;transform:translate(-50%,10px)}}
+.why{border-left:4px solid var(--ac);border-radius:6px 20px 20px 6px}.why p{font-size:19px;font-weight:700;line-height:1.3;margin-top:2px}
+.bd{display:flex;flex-wrap:wrap;gap:8px}.bd span{padding:8px 12px;border-radius:99px;font-size:13px;font-weight:700;background:var(--bg);border:1.5px solid var(--gold)}.bd span.lk{opacity:.4;border-color:var(--line);font-weight:600}
+.back{background:none;border:0;color:var(--ac);font:700 16px inherit;font-family:inherit;padding:8px 14px 8px 0;margin:-6px 0 6px;cursor:pointer;min-height:44px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.hero i{height:var(--h)}}
+@media(min-width:760px){#app{padding-top:36px}}
+.play{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:0;color:var(--ink);border-radius:16px;padding:12px 14px;font:inherit;font-family:inherit;cursor:pointer;min-height:56px}.play i{flex:0 0 40px;height:40px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center;font-style:normal;font-size:14px;padding-left:3px}.play b{display:block}.play span{color:var(--mut);font-size:13px}
+.tv{position:fixed;inset:0;z-index:40;background:#062b28;color:#e8fffb;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(12px + env(safe-area-inset-bottom,0px))}.tv-in{max-width:420px;height:100%;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.tv-seg{display:flex;gap:4px}.tv-seg button{flex:1;border:0;background:none;padding:8px 0;cursor:pointer}.tv-seg i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}.tv-seg b{display:block;height:100%;width:0;background:#2dd4bf}
+.tv-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;opacity:.85}.tv-top button{background:none;border:0;color:inherit;font-size:18px;min-width:44px;min-height:44px;cursor:pointer}
+.tv-stage{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);border-radius:24px;padding:18px;display:flex;flex-direction:column;justify-content:center;pointer-events:none}.tv .prod{padding:12px 14px;margin:7px 0}
+.tv-cap{min-height:3.9em;text-align:center;font-size:16px;line-height:1.4;font-weight:600;margin:0}.tv-ctl{display:flex;gap:8px}.tv-ctl button{flex:1;min-height:48px;border-radius:14px;border:1.5px solid rgba(255,255,255,.25);background:none;color:#e8fffb;font:700 14px inherit;font-family:inherit;cursor:pointer}.tv-ctl button.p{background:#e8fffb;color:#062b28;border-color:#e8fffb}
+.tv-top .tv-vb{font-size:12px;font-weight:700;min-width:0;min-height:34px;padding:0 12px;margin:0 6px 0 auto;border:1px solid rgba(255,255,255,.28);border-radius:99px;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv .ov{padding:16px}.tv .ov .br{width:96px;height:96px}.tv .ov .ev b{font-size:20px}
+.tv-f{animation:tvf .5s both}@keyframes tvf{from{opacity:0;transform:translateY(8px)}}.tv-fade{animation:tvfd .6s both}@keyframes tvfd{from{opacity:0}}
+.tv .field i.t{animation:tvg .45s both;animation-delay:calc(var(--i)*60ms)}@keyframes tvg{from{height:0}}
+.tv-d{stroke-dasharray:1;animation:tvd 4.4s ease-out both}@keyframes tvd{from{stroke-dashoffset:1}}
+.tv-fl{position:absolute;inset:0;background:#fff;animation:tvfl .5s both}@keyframes tvfl{to{opacity:0}}
+.tv-bi{animation:tvbi 5s ease-in-out both}@keyframes tvbi{30%{clip-path:inset(0 80% 0 0)}70%{clip-path:inset(0 20% 0 0)}}
+.tv-bar{left:50%;animation:tvbar 5s ease-in-out both}@keyframes tvbar{30%{left:20%}70%{left:80%}}
+.tv-pulse{animation:tvp 1.2s ease-in-out infinite}@keyframes tvp{50%{transform:scale(1.08)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const PR={serum:{n:'Hair Growth Serum',w:[60,90],p:699},gum:{n:'Hair Gummies',w:[75,105],p:799},bio:{n:'Biotin Gummies',w:[75,105],p:599},kit:{n:'Stage 2 Regrowth Kit',w:[90,120],p:1499}};
+const K={u:'mmpt_user',l:'mmpt_log',c:'mmpt_ci'};
+const ld=(k,d)=>{try{const v=localStorage.getItem(K[k]);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=()=>{try{localStorage.setItem(K.u,JSON.stringify(U));localStorage.setItem(K.l,JSON.stringify(L));localStorage.setItem(K.c,JSON.stringify(C))}catch(e){}};
+let U=ld('u',null),L=ld('l',[]),C=ld('c',[]),tab='home',ui={sel:'serum',date:null,concern:'Hair fall',cur:null,rate:{},snap:null,after:null,pc:false,card:null,wel:true};
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const P=s=>new Date(s+'T00:00:00'),today=()=>ymd(new Date()),add=(s,n)=>{const d=P(s);d.setDate(d.getDate()+n);return ymd(d)},diff=(a,b)=>Math.round((P(a)-P(b))/864e5);
+const fmt=s=>P(s).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+const day=()=>Math.max(1,diff(today(),U.startDate)+1),W=()=>PR[U.product].w;
+const adh=()=>Math.min(100,Math.round(L.filter(d=>d>=U.startDate&&d<=today()).length/day()*100));
+const streak=()=>{let d=L.includes(today())?today():add(today(),-1),n=0;while(L.includes(d)){n++;d=add(d,-1)}return n};
+const score=c=>({less:1,same:0,more:-1}[c.shedding])+({fuller:1,same:0,thinner:-1}[c.density])+({none:1,some:0,many:-1}[c.adherence]);
+const nextCI=()=>add(C.length?C[C.length-1].date:U.startDate,14);
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',journey:'<path d="M3 17c4-12 6 4 9-4s6-6 9-6"/><circle cx="12" cy="13" r="1.5"/>',checkin:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',progress:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'};
+
+/* demo */
+function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+function demoPhoto(lv,seed){const c=document.createElement('canvas');c.width=240;c.height=300;const x=c.getContext('2d'),r=rng(seed);
+ const g=x.createLinearGradient(0,0,0,300);g.addColorStop(0,'#1b2540');g.addColorStop(1,'#0c1426');x.fillStyle=g;x.fillRect(0,0,240,300);
+ x.fillStyle='#b98563';x.beginPath();x.ellipse(120,175,92,125,0,0,7);x.fill();
+ x.strokeStyle='rgba(30,20,16,.85)';x.lineWidth=1.3;const n=90+Math.round(lv*520);
+ for(let i=0;i<n;i++){const a=r()*Math.PI*2,d=Math.sqrt(r()),px=120+Math.cos(a)*86*d,py=70+Math.sin(a)*62*d+(1-lv)*22*(1-d);if(py>130)continue;x.beginPath();x.moveTo(px,py);x.lineTo(px+(r()-.5)*5,py+7+r()*6);x.stroke()}
+ return c.toDataURL('image/jpeg',.55)}
+function loadDemo(){const s=add(today(),-59);U={product:'serum',startDate:s,concern:'Thinning',packPrice:699,demo:true,name:'Arjun',why:'I want to stop checking the mirror every morning.'};
+ L=[];const r=rng(7);for(let i=0;i<60;i++){if(r()>.16||i>56)L.push(add(s,i))}
+ const R=[['more','thinner','many'],['more','same','some'],['same','same','some'],['less','same','none'],['less','fuller','none']];
+ C=[1,14,28,42,56].map((d,i)=>({date:add(s,d-1),photo:demoPhoto(i/4*.8+.1,11+i),shedding:R[i][0],density:R[i][1],adherence:R[i][2],note:['Day one baseline.','Staying consistent.','Less on the pillow lately.','Hairline looks steadier.','Crown looks a bit fuller.'][i]}));
+ sv();hist=[];_pt=null;tab='home';ui.wel=false;render()}
+
+/* views */
+function welcome(){const hs=[...Array(34)].map((_,i)=>`<i style="--i:${i};--h:${14+Math.round(Math.sin(i/5)*8+i*1.9)}px"></i>`).join('');
+ return `<div class="wel"><div class="wm">Man Matters<small>Progress Tracker</small></div><div class="hero">${hs}</div>
+ <h1>Hair takes months. Doubt takes days.</h1><p class="mut" style="font-size:18px">See your progress while you wait for results.</p>
+ <button class="play" onclick="tv()"><i>▶</i><span><b>Watch the 1-min tutorial</b>See how the app works, with voice</span></button>
+ ${U?'<button class="btn" onclick="ui.wel=false;render()">Back to my journey</button><button class="btn g" onclick="U=null;ui.wel=false;render()">Set up a new journey</button>':'<button class="btn" onclick="ui.wel=false;render()">Start my journey</button><button class="btn g" onclick="loadDemo()">Try with demo data</button>'}
+ <p class="foot">Student project for the Mosaic application. Not an official Man Matters app.<br>Your photos and entries stay on this device.</p></div>`}
+function setup(){const d=ui.date||today();return `<button class="back" onclick="ui.wel=true;render()">‹ Back</button><div class="wm" style="margin-bottom:18px">Man Matters<small>Progress Tracker</small></div><h2 style="font-size:28px;letter-spacing:-.03em">Set up your journey</h2><p class="mut">Three quick choices. You can reset any time.</p>
+ ${Object.entries(PR).map(([k,v])=>`<button class="prod ${ui.sel===k?'on':''}" onclick="ui.sel='${k}';render()"><b>${v.n}</b><span class="mut sm">First visible change is typically around days ${v.w[0]} to ${v.w[1]}</span></button>`).join('')}
+ <p style="margin:18px 0 6px;font-weight:700">Start date</p><input type="date" value="${d}" max="${today()}" onchange="ui.date=this.value">
+ <p style="margin:18px 0 8px;font-weight:700">Main concern</p><div class="chips">${['Hair fall','Thinning','Receding hairline'].map(c=>`<button class="chip ${ui.concern===c?'on':''}" onclick="ui.concern='${c}';render()">${c}</button>`).join('')}</div>
+ <p style="margin:18px 0 6px;font-weight:700">What should we call you? <span class="mut sm">(optional)</span></p><input type="text" maxlength="20" placeholder="A first name or nickname" value="${esc(ui.name||'')}" oninput="ui.name=this.value">
+ <p style="margin:18px 0 6px;font-weight:700">Why are you doing this? <span class="mut sm">(optional)</span></p><input type="text" maxlength="100" placeholder="e.g. I want to stop checking the mirror every morning" value="${esc(ui.why||'')}" oninput="ui.why=this.value"><p class="mut sm" style="margin-top:6px">We will remind you of this on the hard days. It stays on this device and is never shared.</p>
+ <div style="height:22px"></div><button class="btn" ${ui.sel?'':'disabled'} onclick="finishSetup()">Continue</button>
+ <p class="foot">Student project for the Mosaic application. Not an official Man Matters app.</p>`}
+function finishSetup(){U={product:ui.sel,startDate:ui.date||today(),concern:ui.concern,packPrice:PR[ui.sel].p,name:(ui.name||'').trim().slice(0,20),why:(ui.why||'').trim().slice(0,100)};L=[];C=[];sv();hist=[];_pt=null;tab='home';render()}
+function msg(d,w0){return d<14?'The first two weeks are about the habit, not the mirror. You are building it.':d<30?'Nothing to see yet is exactly what day '+d+' is supposed to look like.':d<w0?'This is the quiet stretch. The work is happening below the surface.':d<=W()[1]?'You are inside the typical window. Compare your photos, not your memory.':'Past the typical window: your check-ins show the real picture now.'}
+function home(){const d=day(),w0=W()[0],pct=Math.min(100,Math.round(d/w0*100)),left=Math.max(0,w0-d),done=L.includes(today()),n=W()[1],nx=nextCI(),due=today()>=nx;
+ const R=46,cf=2*Math.PI*R,cpd=(U.packPrice/30).toFixed(1);
+ let f='';for(let i=1;i<=n;i++){const t=L.includes(add(U.startDate,i-1)),cl=i>d?'f':t?'t':'',h=i>d?5:t?10+Math.round(i/n*34):6;f+=`<i class="${cl} ${i>=w0?'w':''} ${i===d?'now':''}" style="--h:${h}px;--r:${(((i*37)%9)-4)}deg" title="Day ${i}"></i>`}
+ return `<div class="row" style="align-items:start"><div class="wm">Man Matters<small>Progress Tracker</small></div><span class="mut sm" style="text-align:right">${PR[U.product].n}</span></div>
+ <p class="mut" style="margin-top:18px">${['Good morning','Good afternoon','Good evening'][new Date().getHours()<12?0:new Date().getHours()<18?1:2]}${U.name?', '+esc(U.name):''}. Day ${d} of your journey.${U.demo?' (Demo: a fictional journey.)':''}</p>${U.why?`<div class="card why"><span class="mut sm">Why you started</span><p>“${esc(U.why)}”</p></div>`:''}
+ <div class="card row" style="margin-top:8px"><div style="flex:0 0 120px"><svg viewBox="0 0 110 110" width="120"><circle cx="55" cy="55" r="${R}" fill="none" stroke="var(--sand)" stroke-width="9"/><circle cx="55" cy="55" r="${R}" fill="none" stroke="var(--ac)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${cf*pct/100} ${cf}" transform="rotate(-90 55 55)"/><text x="55" y="60" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)">${pct}%</text></svg></div>
+ <div><div class="big">${d}</div><div class="mut sm">days in. ${left>0?left+' to the first typical window':'You are in the typical window'}</div></div></div>
+ <div class="card"><div class="row" style="margin-bottom:6px"><b>Your strand field</b><span class="mut sm" style="text-align:right">1 strand = 1 day</span></div><div class="field">${f}</div><p class="mut sm" style="margin-top:8px">Teal strands are days you showed up. Short ones were missed, and that is fine. Gold underline is the typical visible window.</p></div>
+ <div class="row"><div class="card" style="margin:0"><div class="big" style="font-size:44px">${streak()}</div><div class="mut sm">day streak</div></div><div class="card" style="margin:0"><div class="big" style="font-size:44px">${adh()}%</div><div class="mut sm">routine so far</div></div></div>
+ <button class="btn ${done?'g':''}" style="margin-top:14px" onclick="tick()">${done?'Done today. Tap to undo':'I did it today'}</button>
+ <div class="card"><b>Next check-in: ${fmt(nx)}</b>${due?`<p class="mut sm" style="margin:4px 0 10px">It is time. Same place, same light, same angle.</p><button class="btn" onclick="tab='checkin';render()">Start check-in</button>`:`<p class="mut sm">In ${diff(nx,today())} days. Photos every two weeks are enough.</p>`}</div>
+ ${remind()}<div class="card"><b>Value meter</b><div class="row" style="margin-top:8px"><div><div class="big" style="font-size:36px">₹${cpd}</div><div class="mut sm">per day</div></div><div><div class="big" style="font-size:36px">${left}</div><div class="mut sm">days to the typical window</div></div></div>
+ <p class="mut sm" style="margin:10px 0 6px">Pack price in ₹ (placeholder, lasts about 30 days). Edit to match yours.</p><input type="number" min="1" value="${U.packPrice}" onchange="U.packPrice=Math.max(1,+this.value||1);sv();render()"></div>
+ <p style="font-weight:600;font-size:18px;margin:18px 4px">${msg(d,w0)}</p>${badges()}${reorder()}${foot()}`}
+
+/* ---------- calendar reminders (works on every phone, no server needed) ---------- */
+const remind=()=>`<div class="card"><b>Never miss a day</b><p class="mut sm" style="margin:4px 0 10px">Adds a repeating reminder to your phone’s calendar: one daily nudge, plus a check-in alert every two weeks.</p><div class="row" style="margin-bottom:10px"><span class="mut sm" style="flex:0 0 auto">Remind me at</span><input type="time" value="${esc(U.rt||'20:00')}" aria-label="Reminder time" onchange="U.rt=this.value||'20:00';sv()"></div><button class="btn g" onclick="mkReminder('daily')">Add daily reminder</button><button class="btn g" style="margin-top:8px" onclick="mkReminder('ci')">Add check-in reminders</button></div>`;
+function mkReminder(kind){
+ const t=(U.rt||'20:00').split(':'),hh=pad(+t[0]||20),mm=pad(+t[1]||0),z=n=>n.replace(/-/g,''),
+ up=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
+ daily=kind==='daily',st=daily?today():(today()>=nextCI()?today():nextCI()),
+ e=(daily?'Man Matters: log your day':'Man Matters: time for a check-in'),
+ d=(daily?'Open your Progress Tracker and tap I did it today. One strand grows.':'Same place, same light, same angle. Take your check-in photo.'),
+ rr=daily?'FREQ=DAILY;COUNT=120':'FREQ=DAILY;INTERVAL=14;COUNT=9',
+ L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Man Matters Progress Tracker//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+ 'UID:mmpt-'+kind+'-'+Date.now()+'@progress-tracker','DTSTAMP:'+up,'DTSTART:'+z(st)+'T'+hh+mm+'00','DURATION:PT10M','RRULE:'+rr,
+ 'SUMMARY:'+e,'DESCRIPTION:'+d,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'];
+ dlFile(L.join('\r\n')+'\r\n','text/calendar',daily?'daily-reminder.ics':'checkin-reminders.ics');
+ toast('Reminder file ready. Open it to add it to your calendar.')}
+function dlFile(txt,type,name){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([txt],{type}));a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+
+/* ---------- backup and restore ---------- */
+const backupCard=()=>U?`<div class="card"><b>Back up your progress</b><p class="mut sm" style="margin:4px 0 12px">Your data and photos live only on this device. Save a backup file so you never lose them, or to move to a new phone.</p><div class="row"><button class="btn g" style="margin:0" onclick="exportData()">Save backup</button><button class="btn g" style="margin:0" onclick="document.getElementById('imp').click()">Restore</button></div><input type="file" id="imp" accept=".json,application/json" hidden onchange="importData(this)"></div>`:'';
+function exportData(){dlFile(JSON.stringify({app:'mmpt',v:1,saved:today(),U,L,C}),'application/json','man-matters-backup-'+today()+'.json');toast('Backup saved. Keep that file somewhere safe.')}
+function importData(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;const r=new FileReader();
+ r.onerror=()=>toast('Could not read that file.');
+ r.onload=()=>{try{const o=JSON.parse(r.result),dt=/^\d{4}-\d{2}-\d{2}$/,u=o.U;
+  if(o.app!=='mmpt'||!u||!PR[u.product]||!dt.test(u.startDate||''))throw 0;
+  if(!confirm('Replace the data on this device with this backup?'))return;
+  U={product:u.product,startDate:u.startDate,concern:String(u.concern||'Hair fall').slice(0,40),packPrice:Math.max(1,+u.packPrice||PR[u.product].p),name:String(u.name||'').slice(0,20),why:String(u.why||'').slice(0,100),rt:/^\d{2}:\d{2}$/.test(u.rt||'')?u.rt:'20:00'};if(u.demo)U.demo=true;
+  L=(Array.isArray(o.L)?o.L:[]).filter(x=>dt.test(x)).sort();
+  C=(Array.isArray(o.C)?o.C:[]).filter(c=>c&&dt.test(c.date||'')).map(c=>({...c,photo:/^data:image\//.test(c.photo||'')?c.photo:'',note:String(c.note||'').slice(0,300)})).sort((a,b)=>a.date<b.date?-1:1);
+  sv();ui.wel=false;tab='home';render();toast('Backup restored.')}catch(e){toast('That does not look like a backup from this app.')}};
+ r.readAsText(f)}
+const reorder=()=>`<div class="card"><b>Running low? Reorder on Man Matters</b><p class="mut sm" style="margin:4px 0 12px">Done with this product? Explore others.</p><a class="btn g" href="https://manmatters.com" target="_blank" rel="noopener">Open Man Matters</a></div>`;
+const foot=()=>backupCard()+`<p class="foot">Timelines are typical, not guaranteed. Individual results vary. No medical claims.<br>Student project for the Mosaic application. Not an official Man Matters app.<br><button onclick="resetAll(this)">Reset my data</button></p>`;
+function tick(){const t=today();const had=L.includes(t);L=had?L.filter(x=>x!==t):[...L,t].sort();sv();render();if(!had){const s=streak();toast([7,14,30,60].includes(s)?s+' days in a row. That is real consistency.':'Logged. One more strand grown.')}}
+function resetAll(b){if(b.dataset.s){try{Object.values(K).forEach(k=>localStorage.removeItem(k))}catch(e){}U=null;L=[];C=[];hist=[];_pt=null;ui.wel=true;render()}else{b.dataset.s=1;b.textContent='Tap again to erase everything on this device'}}
+
+/* journey */
+const PTS=[[0,90],[2,75],[4,50],[6,30],[8,35],[10,55],[12,75],[16,90]];
+function curve(){const o=[],p=PTS;for(let i=0;i<p.length-1;i++){const a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)];for(let t=0;t<1;t+=.05){const q=t*t,u=q*t,f=k=>.5*((2*b[k])+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*q+(-a[k]+3*b[k]-3*c[k]+d[k])*u);o.push([f(0),f(1)])}}o.push(p[p.length-1]);return o}
+function journey(){const d=day(),wk=Math.min(16,d/7),Wd=350,H=220,X=w=>20+w/16*(Wd-40),Y=m=>24+(95-m)/70*150,cv=curve(),path=cv.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('');
+ let me=cv[0];for(const q of cv)if(Math.abs(q[0]-wk)<Math.abs(me[0]-wk))me=q;
+ const [a,b]=W(),b1=Math.floor(a/7),b2=Math.floor(b/7),ms=[[0,4,'Getting into the routine','Nothing visible yet, and that is normal. Your only job is to show up.'],[4,b1,'Shedding may start to settle','Some people notice less hair on the pillow or in the shower. Not everyone does.'],[b1,b2,'First visible change may appear','Compare same-light photos rather than the mirror. Change is slow and easy to miss day to day.'],[b2,99,'Density and coverage may keep improving','Keep the routine going. Typical results build with regular use.']];
+ const cur=ms.findIndex(m=>wk>=m[0]&&wk<m[1]);
+ return `<h2 style="font-size:30px;letter-spacing:-.03em">The Valley of Doubt</h2><p class="mut">Everyone walks through it. Most quit in the dip. You will see where it ends.</p>
+ <div class="card" style="padding:12px"><svg viewBox="0 0 ${Wd} ${H}" width="100%" role="img" aria-label="Motivation curve over 16 weeks with a dip at weeks 3 to 8">
+ <rect x="${X(3)}" y="14" width="${X(8)-X(3)}" height="164" rx="10" fill="var(--gold)" opacity=".22"/><text x="${(X(3)+X(8))/2}" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">Most people quit here</text>
+ <path d="${path}L${X(16)} 178L${X(0)} 178Z" fill="var(--ac)" opacity=".12"/><path d="${path}" fill="none" stroke="var(--ac)" stroke-width="3.5" stroke-linecap="round"/>
+ <line x1="${X(wk)}" x2="${X(wk)}" y1="${Y(me[1])}" y2="178" stroke="var(--ink)" stroke-dasharray="3 4" opacity=".4"/>
+ <circle class="dot" cx="${X(wk)}" cy="${Y(me[1])}" r="8" fill="var(--ac)" stroke="var(--bg)" stroke-width="3"/><text x="${Math.min(Wd-44,Math.max(44,X(wk)))}" y="${Y(me[1])-16}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">You are here</text>
+ ${[0,4,8,12,16].map(w=>`<text x="${X(w)}" y="198" text-anchor="middle" font-size="11" fill="var(--mut)">wk ${w}</text>`).join('')}<text x="6" y="14" font-size="10" fill="var(--mut)">motivation</text></svg>
+ <p class="mut sm" style="padding:0 6px 6px">You are at week ${(d/7).toFixed(1)}. ${wk>=3&&wk<=8?'This is the dip. It is where the curve turns.':wk<3?'The dip is ahead. Now you know it is coming.':'You are past the dip.'} The curve is illustrative.</p></div>
+ <h3 style="margin:20px 0 4px">${PR[U.product].n}: what many people notice</h3>
+ ${ms.map((m,i)=>`<button class="ms ${i===cur?'cur':''} ${ui.cur===i?'open':''}" onclick="ui.cur=ui.cur===${i}?null:${i};render()"><b><span>${m[1]>=99?'Week '+m[0]+' onward':'Weeks '+m[0]+' to '+m[1]}</span><span class="mut sm">${i===cur?'You are here':''}</span></b><span>${m[2]}</span><p>${m[3]}</p></button>`).join('')}
+ <p class="mut sm" style="margin-top:10px">Typical timelines, not guaranteed. Placeholder ranges, general guidance only. Individual results vary.</p>${foot()}`}
+
+/* check-in */
+function checkin(){const last=C[C.length-1],nx=nextCI(),r=ui.rate;
+ const sg=(k,o)=>`<p style="margin:14px 0 6px;font-weight:700">${k[1]}</p><div class="seg">${o.map(v=>`<button class="${r[k[0]]===v[0]?'on':''}" onclick="rate('${k[0]}','${v[0]}',this)">${v[1]}</button>`).join('')}</div>`;
+ const ok=ui.snap&&r.shedding&&r.density&&r.adherence;
+ return `<h2 style="font-size:30px;letter-spacing:-.03em">Check-in</h2><p class="mut">${today()>=nx?'It is time for your fortnightly check-in.':'Next one is due '+fmt(nx)+'. You can add one any time.'}</p>
+ <div class="cam" style="margin-top:14px" id="cam">${ui.snap?`<img class="sn" src="${ui.snap}">`:`<video id="vid" playsinline muted></video>`}${last&&!ui.snap?`<img class="gh" src="${last.photo}" alt="Outline of your previous photo">`:''}${!ui.snap?'<span class="mut sm" id="camhint" style="position:relative;padding:20px;text-align:center;color:#9aa6bb">Start the camera, or upload a photo.<br>'+(last?'Your last photo will show as a faint outline.':'This first photo becomes your baseline.')+'</span>':''}</div>
+ <p class="mut sm" style="margin:8px 2px">Tip: same place, same light, same angle. Photos never leave your device.</p>
+ <div class="row" style="margin-top:6px"><button class="btn g" onclick="startCam()">Use camera</button><label class="btn g" style="text-align:center;cursor:pointer;display:block;padding:14px">Upload<input type="file" accept="image/*" hidden onchange="upl(this)"></label></div>
+ ${ui.snap?`<div class="row" style="margin-top:8px"><button class="btn g" onclick="ui.snap=null;render()">Retake</button></div>`:`<button class="btn" style="margin-top:8px" onclick="snap()">Capture photo</button>`}
+ ${sg(['shedding','Shedding'],[['less','Less'],['same','Same'],['more','More']])}${sg(['density','Density'],[['thinner','Thinner'],['same','Same'],['fuller','Fuller']])}${sg(['adherence','Routine'],[['many','Missed many'],['some','Missed some'],['none','Missed none']])}
+ <p style="margin:14px 0 6px;font-weight:700">Note (optional)</p><textarea id="note" rows="2" maxlength="120" oninput="ui.note=this.value" placeholder="One line about how this fortnight felt">${esc(ui.note||'')}</textarea>
+ <button class="btn" id="svb" style="margin-top:16px" ${ok?'':'disabled'} onclick="saveCI()">Save check-in</button>${foot()}`}
+let stream=null;
+async function startCam(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});const v=$('#vid');v.srcObject=stream;await v.play();const h=$('#camhint');if(h)h.remove()}catch(e){const h=$('#camhint');if(h)h.innerHTML='Camera is not available here. Use Upload instead.'}}
+function shrink(src,cb){const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),w=360,h=Math.round(w*i.height/i.width);c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);cb(c.toDataURL('image/jpeg',.72))};i.src=src}
+function snap(){const v=$('#vid');if(!v||!v.videoWidth){const h=$('#camhint');if(h)h.innerHTML='Start the camera first, or use Upload.';return}const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);stopCam();shrink(c.toDataURL('image/jpeg',.9),u=>{ui.snap=u;render()})}
+function upl(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{stopCam();shrink(r.result,u=>{ui.snap=u;render()})};r.readAsDataURL(f)}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function saveCI(){const t=today();C=C.filter(c=>c.date!==t);C.push({date:t,photo:ui.snap,...ui.rate,note:($('#note').value||'').trim()});C.sort((a,b)=>a.date<b.date?-1:1);ui.snap=null;ui.rate={};ui.note='';ui.after=null;sv();tab='progress';render();toast('Check-in saved. Future you will thank you.')}
+
+/* progress */
+function progress(){if(!C.length)return `<h2 style="font-size:30px;letter-spacing:-.03em">Progress</h2><div class="card" style="text-align:center;padding:36px 20px"><div style="font-size:44px">📷</div><p style="font-weight:700;margin:10px 0 4px">Your proof starts with one photo</p><p class="mut sm">Take your baseline check-in. Two check-ins unlock the before/after slider.</p><div style="height:14px"></div><button class="btn" onclick="tab='checkin';render()">Do my first check-in</button></div>${foot()}`;
+ const a=C[ui.after??C.length-1],b=C[0],sc=C.map(score),mx=4,Wd=350,H=150,n=C.length,X=i=>24+(n>1?i/(n-1):.5)*(Wd-48),Y=v=>15+(mx-v)/(mx*2)*(H-40);
+ const first=C[0],lastc=C[n-1];let sum='Add one more check-in to compare.';if(n>1){const sh={less:1,same:0,more:-1},ds=sh[lastc.shedding]-sh[first.shedding],dd={fuller:1,same:0,thinner:-1}[lastc.density]-{fuller:1,same:0,thinner:-1}[first.density];sum=(ds>0?'Shedding is down since your first check-in. ':ds<0?'Shedding is up for now, which is worth watching over the next check-in. ':'Shedding is steady. ')+(dd>0?'Density is trending fuller.':dd<0?'Density feels thinner for now.':'Density is holding steady.')+' Your score moved from '+(sc[0]>0?'+':'')+sc[0]+' to '+(sc[n-1]>0?'+':'')+sc[n-1]+'.'}
+ const pts=sc.map((v,i)=>[X(i),Y(v)]);
+ return `<h2 style="font-size:30px;letter-spacing:-.03em">Progress</h2><p class="mut">${esc(sum)}</p>
+ ${n>1?`<div class="ba" id="ba" style="margin-top:12px"><img src="${a.photo}" alt="After"><img id="bimg" src="${b.photo}" alt="Before" style="clip-path:inset(0 50% 0 0)"><span class="tag" style="left:10px">Before · ${fmt(b.date)}</span><span class="tag" style="right:10px">After · ${fmt(a.date)}</span><div class="bar" id="bbar" style="left:50%"></div><input type="range" min="0" max="100" value="50" aria-label="Compare before and after" oninput="document.getElementById('bimg').style.clipPath='inset(0 '+(100-this.value)+'% 0 0)';document.getElementById('bbar').style.left=this.value+'%'"></div><p class="mut sm" style="margin:6px 2px">Drag to compare. Tap a thumbnail to change the “after” photo.</p>`:`<div class="card"><p class="mut sm">One photo saved. Your next check-in unlocks the slider.</p></div>`}
+ <div class="thumbs">${C.map((c,i)=>`<button class="${C[ui.after??n-1]===c?'on':''}" onclick="ui.after=${i};render()"><img src="${c.photo}" alt=""><span>${fmt(c.date)}</span></button>`).join('')}</div>
+ ${a.note?`<div class="card why"><span class="mut sm">Your own words, ${fmt(a.date)}</span><p>“${esc(a.note)}”</p></div>`:''}<div class="card"><b>Your trend</b><svg viewBox="0 0 ${Wd} ${H}" width="100%" style="margin-top:6px"><line x1="14" x2="${Wd-14}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-dasharray="4 4"/><text x="16" y="${Y(0)-5}" font-size="10" fill="var(--mut)">starting level</text>${n>1?`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join('')}" fill="none" stroke="var(--ac)" stroke-width="3.5" stroke-linejoin="round"/>`:''}${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="var(--ac)" stroke="var(--bg)" stroke-width="2.5"/><text x="${p[0]}" y="${H-8}" text-anchor="middle" font-size="10" fill="var(--mut)">${fmt(C[i].date)}</text>`).join('')}</svg><p class="mut sm">Score combines shedding, density and routine from each check-in (−3 to +3).</p></div>
+ <div class="card"><b>Share card</b><p class="mut sm" style="margin:4px 0 10px">A tidy image of your numbers. No photo unless you switch it on.</p><label class="row" style="margin-bottom:12px"><span>Include my latest photo</span><input type="checkbox" ${ui.pc?'checked':''} style="flex:0 0 22px;height:22px" onchange="ui.pc=this.checked;ui.card=null;render()"></label>
+ ${ui.card?`<img src="${ui.card}" alt="Your share card" style="width:100%;border-radius:16px"><p class="mut sm" style="margin:8px 0">Press and hold the image (or right-click) to save it.</p><div class="row"><button class="btn g" onclick="dl()">Download PNG</button><button class="btn" onclick="shareIt()">Share</button></div>`:`<button class="btn" onclick="mkCard()">Create share card</button>`}</div>${reorder()}${foot()}`}
+function mkCard(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),d=day(),g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#14213D');g.addColorStop(1,'#0a5d56');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+ x.fillStyle='#fff';x.font='800 54px system-ui,sans-serif';x.fillText('Man Matters',80,130);x.font='500 30px system-ui,sans-serif';x.globalAlpha=.7;x.fillText('Progress Tracker',80,176);x.globalAlpha=1;
+ const draw=()=>{x.fillStyle='#fff';x.font='800 300px system-ui,sans-serif';x.fillText(d,80,640);x.font='600 54px system-ui,sans-serif';x.fillText('days in. Still going.',80,720);
+  x.fillStyle='#2dd4bf';x.font='800 120px system-ui,sans-serif';x.fillText(adh()+'%',80,900);x.fillStyle='#fff';x.font='500 38px system-ui,sans-serif';x.fillText('of days I showed up',80,955);
+  const sc=C.map(score);if(sc.length>1){const t=sc[sc.length-1]-sc[0];x.fillText(t>0?'Check-in score up '+t+' since week 1':t<0?'Score dipped. Still tracking.':'Score steady. Patience is the plan.',80,1030)}
+  x.fillStyle='#2dd4bf';for(let i=0;i<Math.min(d,60);i++){const h=14+i*1.1;x.fillRect(80+i*15.5,1210-h,9,h)}
+  x.fillStyle='#fff';x.globalAlpha=.6;x.font='500 24px system-ui,sans-serif';x.fillText('Typical timelines, not guaranteed. Student project, not an official Man Matters app.',80,1290);x.globalAlpha=1;
+  ui.card=c.toDataURL('image/png');render()};
+ if(ui.pc&&C.length){const i=new Image();i.onload=()=>{x.save();x.beginPath();x.arc(840,330,170,0,7);x.clip();const s=340/Math.min(i.width,i.height);x.drawImage(i,840-i.width*s/2,330-i.height*s/2,i.width*s,i.height*s);x.restore();draw()};i.src=C[C.length-1].photo}else draw()}
+function dl(){const a=document.createElement('a');a.href=ui.card;a.download='my-progress-card.png';a.click()}
+async function shareIt(){try{const b=await (await fetch(ui.card)).blob(),f=new File([b],'my-progress-card.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'My progress'});else dl()}catch(e){}}
+
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
+function rate(k,v,el){ui.rate[k]=v;[...el.parentNode.children].forEach(b=>b.classList.toggle('on',b===el));const s=$('#svb');if(s)s.disabled=!(ui.snap&&ui.rate.shedding&&ui.rate.density&&ui.rate.adherence)}
+function badges(){const d=day(),w0=W()[0],b=[['First day',1],['Showed up 7 times',L.length>=7],['First check-in',C.length>=1],['30 days in',d>=30],['Walked through the dip',d>=56],['Inside the typical window',d>=w0]];return `<div class="card"><b>Moments on your way</b><div class="bd" style="margin-top:10px">${b.map(x=>`<span class="${x[1]?'':'lk'}">${x[1]?'✦ ':''}${x[0]}</span>`).join('')}</div></div>`}
+/* doubting */
+function doubt(){const d=day(),w0=W()[0],left=Math.max(0,w0-d),l=C[C.length-1],lc=l?'score '+(score(l)>0?'+':'')+score(l)+', shedding '+l.shedding+', density '+l.density:'none yet, so your first photo is the best next step';
+ const o=document.createElement('div');o.className='ov';o.setAttribute('role','dialog');o.innerHTML=`<div class="wm">I’m doubting</div><div class="br">breathe</div><p class="mut" style="color:#9fd9d1">In for four. Out for four. Doubt is a sign you care.</p>
+ <div class="ev"><span><b>${d}</b>days in</span><span><b>${adh()}%</b>routine</span><span><b>${streak()}</b>streak</span><span><b>${left}</b>days to window</span></div>
+ ${U.why?`<p style="font-size:19px;font-weight:700">You started because: “${esc(U.why)}”</p>`:''}${l&&l.note?`<p class="sm" style="opacity:.85">Your own words on ${fmt(l.date)}: “${esc(l.note)}”</p>`:''}<p>You are on day ${d}. You have done your routine on ${adh()}% of days. Most people see a first change around day ${w0}, which is ${left} days away. Your last check-in: ${lc}. Doubt at this stage is normal. Keep going until your next check-in on ${fmt(nextCI())}.</p><p class="sm" style="opacity:.7;margin-top:10px">Typical timelines, not guaranteed. Individual results vary.</p>
+ <button class="btn" id="kg">Keep going</button>`;document.body.appendChild(o);$('#kg').onclick=()=>o.remove();$('#kg').focus()}
+
+/* shell */
+let hist=[],_pt=null;
+function back(){const t=hist.pop();if(t){tab=t;ui.bk=1;ui.cur=null;render();window.scrollTo(0,0)}else{ui.wel=true;render();window.scrollTo(0,0)}}
+function render(){const a=$('#app');if(!U||ui.wel){a.innerHTML=(!U&&!ui.wel)?setup():welcome();stopCam();window.scrollTo(0,0);return}
+ if(tab!=='checkin')stopCam();
+ if(_pt&&_pt!==tab&&!ui.bk){hist.push(_pt);if(hist.length>20)hist.shift()}ui.bk=0;_pt=tab;
+ const v={home,journey,checkin,progress}[tab]();
+ a.innerHTML='<button class="back" onclick="back()">‹ Back</button><button class="back" onclick="ui.wel=true;render()">⌂ Welcome</button>'+v+`<button class="doubt" onclick="doubt()">I’m doubting</button><nav class="tabs"><div>${[['home','Home'],['journey','Journey'],['checkin','Check-in'],['progress','Progress']].map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><svg viewBox="0 0 24 24">${IC[t[0]]}</svg>${t[1]}</button>`).join('')}</div></nav>`}
+function go(t){tab=t;ui.cur=null;render();window.scrollTo(0,0)}
+/* tutorial video */
+const tvH=()=>[...Array(34)].map((_,i)=>`<i style="--i:${i};--h:${14+Math.round(Math.sin(i/5)*8+i*1.9)}px"></i>`).join('');
+const tvF=()=>{let f='';for(let i=1;i<=30;i++){const t=i<=24&&![4,11,17].includes(i);f+=`<i class="${i>24?'f':t?'t':''} ${i===24?'now':''}" style="--i:${i};--h:${i>24?5:t?10+Math.round(i/30*34):6}px;--r:${((i*37)%9)-4}deg"></i>`}return f};
+const tvSw=(a,b)=>{const x=$('#'+a),y=$('#'+b);x&&x.classList.remove('on');y&&y.classList.add('on')};
+const tvOn1=(g,n)=>{const e=$('#g'+g+' button:nth-child('+n+')');e&&e.classList.add('on')};
+function tvC(id,to,ms,suf=''){const el=$('#'+id),t0=performance.now(),st=n=>{if(!el||!el.isConnected)return;const q=Math.min(1,(n-t0)/ms);el.textContent=Math.round(to*q)+suf;if(q<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+const TVS=[
+['Welcome',"Meet the Man Matters Progress Tracker. Hair takes months. Doubt takes days.",()=>`<div class="wm tv-f">Man Matters<small>Progress Tracker</small></div><div class="hero">${tvH()}</div><h1 class="tv-f" style="font-size:34px;line-height:1.05;letter-spacing:-.04em">Hair takes months. Doubt takes days.</h1><p class="mut" style="margin-top:8px">See your progress while you wait for results.</p>`],
+['Set up',"Set up in seconds. Pick your product, your start date, and your main concern.",()=>`<h2 style="font-size:24px;letter-spacing:-.03em">Set up your journey</h2><button class="prod on" id="p0"><b>Hair Growth Serum</b><span class="mut sm">First visible change around days 60 to 90</span></button><button class="prod" id="p1"><b>Hair Gummies</b><span class="mut sm">First visible change around days 75 to 105</span></button><p style="margin:10px 0 6px;font-weight:700">Start date</p><input type="date" value="${today()}" tabindex="-1"><p style="margin:12px 0 8px;font-weight:700">Main concern</p><div class="chips"><span class="chip on" id="c0">Hair fall</span><span class="chip" id="c1">Thinning</span><span class="chip">Receding hairline</span></div>`,()=>{tvAt(1800,()=>tvSw('p0','p1'));tvAt(3600,()=>tvSw('c0','c1'))}],
+['Home',"Each day, tap I did it today. One strand grows in your field. Watch your streak, and the days left to your first visible change.",()=>`<p class="mut">Good morning, Arjun. Day 24 of your journey.</p><div class="card" style="margin:8px 0;padding:12px"><div class="row"><b>Your strand field</b><span class="mut sm" style="text-align:right">1 strand = 1 day</span></div><div class="field">${tvF()}</div></div><div class="row"><div class="card" style="margin:0;padding:14px"><div class="big" style="font-size:38px" id="d1">0</div><div class="mut sm">day streak</div></div><div class="card" style="margin:0;padding:14px"><div class="big" style="font-size:38px" id="d2">0%</div><div class="mut sm">routine so far</div></div></div><button class="btn" id="tb" style="margin-top:12px">I did it today</button>`,()=>{tvC('d1',9,2500);tvC('d2',88,2500,'%');tvAt(6000,()=>{const b=$('#tb');if(b){b.className='btn g';b.textContent='Done today. Tap to undo'}})}],
+['Journey',"The Journey tab shows the Valley of Doubt. Most people quit in the dip. Now you can see where you are.",()=>{const X=w=>20+w/16*310,Y=m=>24+(95-m)/70*150,cv=curve(),pt=a=>a.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join(''),dm=cv.filter(q=>q[0]<=8.6),e=dm[dm.length-1];
+return `<h2 style="font-size:24px;letter-spacing:-.03em">The Valley of Doubt</h2><p class="mut sm">Everyone walks through it. Most quit in the dip.</p><svg viewBox="0 0 350 220" width="100%"><rect x="${X(3)}" y="14" width="${X(8)-X(3)}" height="164" rx="10" fill="var(--gold)" opacity=".22"/><text x="${(X(3)+X(8))/2}" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">Most people quit here</text><path class="tv-d" pathLength="1" d="${pt(cv)}" fill="none" stroke="var(--ac)" stroke-width="3.5" stroke-linecap="round"/><circle r="8" fill="var(--ac)" stroke="var(--bg)" stroke-width="3"><animateMotion dur="4.4s" fill="freeze" path="${pt(dm)}"/></circle><text class="tv-fade" style="animation-delay:4.4s" x="${X(e[0])}" y="${Y(e[1])-16}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">You are here</text>${[0,4,8,12,16].map(w=>`<text x="${X(w)}" y="198" text-anchor="middle" font-size="11" fill="var(--mut)">wk ${w}</text>`).join('')}</svg>`}],
+['Check-in',"Every two weeks, take a check-in. Snap a photo, with your last one as a faint outline. Then rate shedding, density, and routine.",()=>`<h2 style="font-size:24px;letter-spacing:-.03em">Check-in</h2><div class="cam" id="cm" style="aspect-ratio:auto;height:140px;margin-top:8px"><img class="gh" src="${demoPhoto(.3,11)}" style="opacity:.45"><span class="sm tv-f" style="position:relative;color:#9aa6bb">Same place, same light, same angle</span></div>${[['Shedding','Less','Same','More'],['Density','Thinner','Same','Fuller'],['Routine','Missed many','Missed some','Missed none']].map((r,i)=>`<p style="margin:10px 0 5px;font-weight:700;font-size:14px">${r[0]}</p><div class="seg" id="g${i}">${r.slice(1).map(v=>`<button>${v}</button>`).join('')}</div>`).join('')}`,()=>{tvAt(3000,()=>{const c=$('#cm');c&&c.insertAdjacentHTML('beforeend',`<img class="sn" src="${demoPhoto(.45,15)}"><div class="tv-fl"></div>`)});tvAt(5000,()=>tvOn1(0,1));tvAt(6300,()=>tvOn1(1,3));tvAt(7600,()=>tvOn1(2,3))}],
+['Progress',"Progress shows your photos side by side. Drag the slider to compare, and share a card of your numbers.",()=>`<p class="mut tv-f" style="margin-bottom:8px;font-size:15px">Shedding is down since your first check-in. Density is trending fuller.</p><div class="ba" style="width:60%;margin:0 auto"><img src="${demoPhoto(.9,15)}"><img class="tv-bi" src="${demoPhoto(.1,11)}" style="clip-path:inset(0 50% 0 0)"><span class="tag" style="left:8px">Before</span><span class="tag" style="right:8px">After</span><div class="bar tv-bar"></div></div><div class="card row" style="margin:12px 0 0;padding:12px"><div><b>Share card</b><div class="mut sm">Your numbers, photo optional</div></div><span class="chip on" style="flex:0 0 auto">Create</span></div>`],
+['I’m doubting',"Feeling doubt? Tap I’m doubting. Breathe, and see your own proof: your days, your streak, and why you started.",()=>`<div style="text-align:center"><p class="mut">Day 24. A rough morning.</p><button class="doubt tv-pulse" style="position:static;margin-top:14px">I’m doubting</button></div>`,()=>tvAt(2600,()=>{const s=$('.tv-stage');s&&s.insertAdjacentHTML('beforeend','<div class="ov tv-fade" style="position:absolute;z-index:3"><div class="wm">I’m doubting</div><div class="br">breathe</div><div class="ev"><span><b>24</b>days in</span><span><b>88%</b>routine</span><span><b>9</b>streak</span></div><p style="font-size:17px;font-weight:700">You started because: “I want to stop checking the mirror every morning.”</p><button class="btn" tabindex="-1">Keep going</button></div>')})],
+['Start',"Show up, check in, and let time do the work.",()=>`<div class="wm tv-f">Man Matters<small>Progress Tracker</small></div><div class="hero">${tvH()}</div><h1 class="tv-f" style="font-size:32px;line-height:1.05;letter-spacing:-.04em">Show up. Check in. Let time do the work.</h1><p class="mut sm" style="margin-top:8px">Timelines are typical, not guaranteed. Student project, not an official Man Matters app.</p><div style="pointer-events:auto;display:grid;gap:10px;margin-top:12px"><button class="btn" onclick="tvStart()">${U?'Back to my journey':'Start my journey'}</button><button class="btn g" onclick="tvPlay(0)">Watch again</button></div>`]];
+let tvI=0,tvTm=[],tvK=0,tvOn=false,tvMu=false,tvV=null,tvDn=false;
+const tvAt=(ms,f)=>tvTm.push(setTimeout(f,ms)),tvKey=e=>{if(e.key==='Escape')tvClose()};
+/* voice engine: ranks every English voice on the device, prefers natural/neural ones, speaks sentence by sentence */
+const TVSP=[
+"Meet the Man Matters Progress Tracker. Hair takes months. But doubt? Doubt takes days.",
+"Setting up takes just a few seconds. Pick your product, choose your start date, and tell us your main concern.",
+"Every day, just tap, I did it today. One strand grows in your field. And you can watch your streak, and the days left until your first visible change.",
+"The Journey tab shows you the Valley of Doubt. Most people quit right in the dip. Now, you can see exactly where you are.",
+"Every two weeks, take a check-in. Snap a photo, with your last one as a faint outline. Then rate your shedding, density, and routine.",
+"Progress puts your photos side by side. Drag the slider to compare, and share a card with your numbers.",
+"Feeling doubt? Tap, I’m doubting. Take a breath, and see your own proof: your days, your streak, and why you started.",
+"So, show up. Check in. And let time do the work."];
+let tvVL=[],tvVi=0,tvPick='';
+function tvRank(){
+ const bad=/novelty|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|espeak|compact/i,
+ fem=/\bfemale\b|zira|hazel|susan|samantha|karen|moira|tessa|veena|heera|aria|jenny|emma|sonia|libby|natasha|fiona|victoria|kate|allison|ava\b|michelle|neerja|catherine|linda|serena|amy|nicky|ana\b|ivy|joanna|kendra|kimberly|salli|sara|clara|mia\b|olivia|jane|nova|shimmer|siri.*female/i,
+ mal=/\bmale\b|david|mark\b|guy\b|ryan|james|george|daniel|alex\b|aaron|rishi|ravi|prabhat|arthur|oliver|thomas|gordon|tom\b|eric|roger|brian|andrew|christopher|liam|connor|steffan|mitchell|matthew|joey|justin|kevin|russell|geraint|rocko|reed|eddy|grandpa|evan|nathan|onyx|echo/i;
+ let vs=[];try{vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)&&!bad.test(v.name))}catch(e){}
+ const sc=v=>{let n=v.name,x=0;
+  if(/natural|neural|online/i.test(n))x+=60;
+  if(/premium|enhanced|siri/i.test(n))x+=50;
+  if(/google/i.test(n))x+=34;
+  if(/network/i.test(n))x+=26;
+  if(!v.localService)x+=8;
+  if(/en[-_]IN/i.test(v.lang))x+=12;
+  if(fem.test(n)&&!mal.test(n))x-=50; else if(mal.test(n))x+=45;
+  return x};
+ const seen={};
+ return vs.map(v=>[v,sc(v)]).sort((a,b)=>b[1]-a[1]).map(a=>a[0]).filter(v=>seen[v.name]?false:(seen[v.name]=1)).slice(0,8)}
+function tvNice(v){return v?v.name.replace(/^Microsoft\s+/i,'').replace(/\s*Online\s*\(Natural\)/i,'').replace(/\s*-\s*English.*$/i,'').replace(/^Google\s+/i,'').replace(/\s*\(.*?\)/g,'').trim().slice(0,18):'Auto'}
+function tvVoice(){tvVL=tvRank();if(tvPick){const k=tvVL.findIndex(v=>v.name===tvPick);if(k>-1){tvVi=k;return tvVL[k]}}tvVi=0;return tvVL[0]||null}
+function tvLbl(){const b=$('#tvv');if(b)b.textContent='🎙 '+tvNice(tvV)}
+function tvVNext(){if(!tvVL.length)return;tvVi=(tvVi+1)%tvVL.length;tvV=tvVL[tvVi];tvPick=tvV.name;try{localStorage.setItem('tvVoice',tvPick)}catch(e){}tvLbl();tvPlay(tvI)}
+/* per-voice delivery: neural voices sound best near natural speed, basic voices need to be a touch slower */
+function tvQ(v){const n=v?v.name:'';return /natural|neural|online|premium|enhanced|siri|google|network/i.test(n)?{r:1,p:1}:{r:.92,p:1}}
+function tvSay(txt,tk,done){
+ const ps=(txt.match(/[^.!?]+[.!?]*/g)||[txt]).map(x=>x.trim()).filter(Boolean);let k=0;
+ const nx=()=>{if(tk!==tvK)return;if(k>=ps.length){done();return}
+  const t=ps[k],last=++k>=ps.length,u=new SpeechSynthesisUtterance(t),q=tvQ(tvV);
+  if(tvV){u.voice=tvV;u.lang=tvV.lang}else u.lang='en-IN';
+  u.rate=q.r*(last?.96:1);u.pitch=q.p;u.volume=1;
+  let f=0;const go=()=>{if(f||tk!==tvK)return;f=1;tvAt(last?0:/\?$/.test(t)?340:/:$/.test(t)?300:250,nx)};
+  u.onend=u.onerror=go;try{speechSynthesis.speak(u)}catch(e){go()}
+  tvAt(t.split(' ').length*620+2500,go)};
+ nx()}
+function tvClear(){tvTm.forEach(clearTimeout);tvTm=[];try{speechSynthesis.cancel()}catch(e){}}
+function tv(){if($('.tv'))return;const o=document.createElement('div');o.className='tv';o.setAttribute('role','dialog');o.setAttribute('aria-label','Tutorial video');
+ o.innerHTML=`<div class="tv-in"><div class="tv-seg">${TVS.map((s,i)=>`<button aria-label="${s[0]}" onclick="tvPlay(${i})"><i><b></b></i></button>`).join('')}</div><div class="tv-top"><span id="tvl"></span><button class="tv-vb" id="tvv" onclick="tvVNext()" aria-label="Change voice">🎙 Auto</button><button onclick="tvClose()" aria-label="Close">✕</button></div><div class="tv-stage"></div><p class="tv-cap" id="tvc"></p><div class="tv-ctl"><button class="p" id="tvp" onclick="tvPP()">❚❚ Pause</button><button onclick="tvPlay(0)">↺ Replay</button><button id="tvm" onclick="tvMute()">🔊 Voice on</button></div></div>`;
+ document.body.appendChild(o);document.body.style.overflow='hidden';document.addEventListener('keydown',tvKey);
+ try{tvPick=localStorage.getItem('tvVoice')||''}catch(e){}try{tvV=tvVoice();tvLbl();speechSynthesis.onvoiceschanged=()=>{tvV=tvVoice();tvLbl()}}catch(e){}tvPlay(0)}
+function tvPlay(i){tvClear();tvI=i;tvOn=true;tvDn=false;const s=TVS[i],tk=++tvK,sp=TVSP[i]||s[1],d=sp.split(' ').length*400+(sp.match(/[.!?]/g)||[]).length*260+600;
+ $('.tv-stage').innerHTML=s[2]();$('#tvl').textContent=(i+1)+' / '+TVS.length+' · '+s[0];$('#tvc').textContent=s[1];$('#tvp').textContent='❚❚ Pause';
+ const bs=document.querySelectorAll('.tv-seg b');bs.forEach((b,j)=>{b.style.transition='none';b.style.width=j<i?'100%':'0'});void bs[i].offsetWidth;bs[i].style.transition='width '+d+'ms linear';bs[i].style.width='100%';
+ s[3]&&s[3]();let a=false,z=!(window.speechSynthesis&&!tvMu);const nx=()=>{if(tk===tvK&&tvOn&&a&&z)i<TVS.length-1?tvPlay(i+1):tvEnd()};
+ tvAt(d,()=>{a=true;nx()});
+ if(!z){tvAt(150,()=>{try{speechSynthesis.resume()}catch(e){}tvSay(sp,tk,()=>{z=true;nx()})});tvAt(d+9000,()=>{z=true;nx()})}}
+function tvEnd(){tvOn=false;tvDn=true;$('#tvp').textContent='▶ Play'}
+function tvPP(){if(tvOn){tvOn=false;tvClear();const b=document.querySelectorAll('.tv-seg b')[tvI];b.style.width=getComputedStyle(b).width;b.style.transition='none';$('#tvp').textContent='▶ Play'}else tvPlay(tvDn?0:tvI)}
+function tvMute(){tvMu=!tvMu;$('#tvm').textContent=tvMu?'🔇 Voice off':'🔊 Voice on';tvOn?tvPlay(tvI):tvClear()}
+function tvClose(){tvClear();tvOn=false;tvK++;const o=$('.tv');o&&o.remove();document.body.style.overflow='';document.removeEventListener('keydown',tvKey)}
+function tvStart(){tvClose();ui.wel=false;render()}
+render();
+</script>
+</body>
+</html>
+
+
+# Man Matters Progress Tracker
+
+Hair takes months. Doubt takes days.
+
+A mobile-first progress tracker for slow-result products. Log each day, watch a strand grow in your field, see the "Valley of Doubt" curve, take photo check-ins with a ghost overlay of your last photo, compare before and after, and tap "I'm doubting" to see your own proof.
+
+**Features**
+- Daily log, streak and routine score
+- Photo check-ins every two weeks with a before/after slider
+- Shareable progress card
+- Calendar reminders (daily and check-in)
+- Backup and restore of your data
+- One-minute narrated tutorial
+
+**Privacy:** everything is stored only in your own browser. Nothing is sent to a server.
+
+**Disclaimer:** timelines are typical, not guaranteed, and this app makes no medical claims. This is a student project, not an official Man Matters app.
+
+Live app: _add your GitHub Pages link here_
+
